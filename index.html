@@ -77,7 +77,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g);border-color:
 <div id="toast" class="toast"></div>
 <script>
 'use strict';
-const APP_VER='1.1.0';
+const APP_VER='1.1.1';
 /* ---------- 項目の定義（仕入れリスト_20261212.xlsx の列に合わせる） ---------- */
 const STATUS=['聞き取り中','見本待ち','条件待ち','提案中','取引中','見送り'];
 const PIONEERS=['ダイキ','水戸さん','根本さん','その他'];
@@ -437,8 +437,9 @@ async function showSettings(){
   <label class="btn sub" style="text-align:center">控えを読み込む<input type="file" accept="application/json" hidden id="rs"></label>
   <div class="muted">端末の保存：${persisted?'消えにくい設定になっています':'ホーム画面に追加して使うと消えにくくなります'}</div></div>
  <div class="muted" style="text-align:center;margin-top:14px">YUEN 仕入れ v${APP_VER}</div>`;
- $('#savecode').onclick=async()=>{const v=$('#code').value.trim();try{const o=JSON.parse(decodeURIComponent(escape(atob(v.replace(/\s/g,'')))));if(!o.u||!o.t)throw 0;settings.url=o.u;settings.token=o.t;await kvSet('settings',settings);toast('接続しました');showSettings()}catch(e){toast('接続コードを読めませんでした')}};
- $('#test').onclick=async()=>{try{const j=await post({action:'ping'});toast('つながりました：'+(j.sheet||'シート'))}catch(e){toast('つながりません：'+e.message,4000)}};
+ const saveCode=async()=>{const v=$('#code').value.trim();if(!v||v.startsWith('（'))return null;try{const o=JSON.parse(decodeURIComponent(escape(atob(v.replace(/\s/g,'')))));if(!o.u||!o.t)throw 0;settings.url=o.u;settings.token=o.t;await kvSet('settings',settings);return true}catch(e){return false}};
+ $('#savecode').onclick=async()=>{const r=await saveCode();if(r){toast('接続しました');showSettings()}else toast(r===null?'接続コードを貼ってください':'接続コードを読めませんでした')};
+ $('#test').onclick=async()=>{const r=await saveCode();if(r===false){toast('接続コードを読めませんでした');return}if(!settings.url){toast('先に接続コードを貼って「接続する」を押してください');return}try{const j=await post({action:'ping'});toast('つながりました：'+(j.sheet||'シート'))}catch(e){toast('つながりません：'+e.message,4000)}};
  $('#f_defp').onchange=async e=>{settings.pioneer=e.target.value;await kvSet('settings',settings);toast('保存しました')};
  $('#csv').onclick=exportCsv;$('#bk').onclick=exportBackup;$('#rs').onchange=importBackup;
 }
