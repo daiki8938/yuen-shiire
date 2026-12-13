@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5f8f5b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="YUEN仕入れ">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>YUEN 仕入れ</title>
+<style>
+:root{--g:#5f8f5b;--gl:#e7f0e5;--ink:#1d2a1c;--sub:#5d6b5c;--line:#d5ddd3;--bg:#f6f8f5;--warn:#b5462f;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;font-size:16px;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:rgba(255,255,255,.18);color:#fff;border:0;border-radius:8px;padding:7px 11px;font-size:15px}
+main{padding:12px 12px calc(env(safe-area-inset-bottom) + 90px)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px}
+.row{display:flex;align-items:center;gap:8px}
+.grow{flex:1;min-width:0}
+.muted{color:var(--sub);font-size:13px}
+.title{font-weight:700;font-size:16px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--gl);color:#2f5a2c;margin-right:4px}
+.pill.dirty{background:#fdecd9;color:#8a4b12}
+.bar{height:5px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--g)}
+.fab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:var(--g);color:#fff;border:0;border-radius:28px;padding:15px 22px;font-size:16px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.syncbar{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 18px);background:#fff;border:1px solid var(--line);border-radius:28px;padding:13px 16px;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+h2{font-size:14px;color:var(--g);margin:18px 2px 6px;letter-spacing:.05em}
+label.f,div.f{display:block;margin:0 0 12px}
+.f>span{display:block;font-size:13px;color:var(--sub);margin:0 0 4px}
+label.f>span b,.f>span b{color:var(--warn);font-weight:400}
+label.f>small,.f>small{display:block;font-size:12px;color:#7d8a7c;margin-top:3px}
+input,select,textarea{width:100%;font-size:16px;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-family:inherit}
+textarea{min-height:76px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--g);border-color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 11px;font-size:14px;color:var(--ink)}
+.chips button.on{background:var(--g);border-color:var(--g);color:#fff}
+.btn{display:block;width:100%;border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:700;background:var(--g);color:#fff;margin:8px 0}
+.btn.sub{background:#fff;color:var(--g);border:1px solid var(--g)}
+.btn.warn{background:#fff;color:var(--warn);border:1px solid var(--warn);font-weight:400}
+.photos{display:flex;flex-wrap:wrap;gap:8px}
+.photos .ph{position:relative;width:88px;height:88px;border-radius:8px;overflow:hidden;background:#ddd}
+.photos .ph img{width:100%;height:100%;object-fit:cover}
+.photos .ph i{position:absolute;right:3px;bottom:3px;font-style:normal;font-size:11px;background:rgba(0,0,0,.55);color:#fff;border-radius:4px;padding:1px 4px}
+.photos .ph button{position:absolute;top:2px;right:2px;border:0;background:rgba(0,0,0,.55);color:#fff;border-radius:50%;width:24px;height:24px;font-size:14px;line-height:24px;padding:0}
+.photos label.add{width:88px;height:88px;border:2px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:13px;text-align:center}
+.photos .mi{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#2d3b2c;color:#fff;font-size:22px;line-height:1.2;text-align:center}
+.photos .mi span{font-size:11px;opacity:.85}
+.mbtns{display:flex;gap:8px;margin-top:10px}
+.mb{flex:1;display:flex;align-items:center;justify-content:center;border:1px solid var(--g);color:var(--g);background:#fff;border-radius:10px;padding:11px 4px;font-size:15px;font-weight:700;font-family:inherit}
+.mb.wide{margin-top:8px;font-weight:400;font-size:13px;border-style:dashed}
+.overlay{position:fixed;inset:0;background:rgba(10,15,10,.88);z-index:30;display:flex;align-items:center;justify-content:center;padding:20px}
+.ovin{width:100%;max-width:520px;text-align:center}
+.ovin img,.ovin video{max-width:100%;max-height:70vh;border-radius:8px}
+.ovin audio{width:100%}
+.ovin.rec{color:#fff}
+.rect{font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:10px}
+.dot{width:18px;height:18px;border-radius:50%;background:#e2493b;margin:0 auto;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.25}}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);background:#233;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;max-width:90%;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:.95}
+.search{margin:0 0 10px}
+.empty{text-align:center;color:var(--sub);padding:40px 10px;line-height:1.8}
+.offline{background:#fdecd9;color:#8a4b12;font-size:13px;padding:6px 12px;text-align:center}
+</style>
+</head>
+<body>
+<header><button id="back" hidden>‹ 戻る</button><h1 id="ttl">YUEN 仕入れ</h1><button id="menu">設定</button></header>
+<div id="offline" class="offline" hidden>圏外です。入力はこのスマホに保存されます</div>
+<main id="view"></main>
+<div id="toast" class="toast"></div>
+<script>
+'use strict';
+const APP_VER='1.1.0';
+/* ---------- 項目の定義（仕入れリスト_20261212.xlsx の列に合わせる） ---------- */
+const STATUS=['聞き取り中','見本待ち','条件待ち','提案中','取引中','見送り'];
+const PIONEERS=['ダイキ','水戸さん','根本さん','その他'];
+const CONSENT=['未','済（大冒険・HOKUSAN-TV・水戸青果HP/SNS）','一部のみ（メモに書く）','撮影なし'];
+const PRODUCER_FIELDS=[
+ {k:'name',l:'生産者・加工業者',req:1,ph:'例：白浜修平さん'},
+ {k:'company',l:'会社名・屋号',ph:'例：〇〇水産'},
+ {k:'area',l:'産地（市町村）',ph:'例：羅臼町'},
+ {k:'contact',l:'窓口・連絡先',t:'textarea',ph:'電話・メール・LINE・担当者'},
+ {k:'createdAt',l:'登録日',t:'date',hint:'折半の線引きになる日付。初めて話を聞いた日'},
+ {k:'pioneer',l:'開拓者',t:'select',o:PIONEERS,hint:'誰が見つけてつないだ生産者か'},
+ {k:'consent',l:'撮影の同意',t:'select',o:CONSENT,hint:'大冒険・HOKUSAN-TVのTikTokと、水戸青果のHP・SNSの両方で使うことの同意'},
+ {k:'pmemo',l:'生産者のメモ',t:'textarea',ph:'人柄・こだわり・きっかけ・次の連絡日'}
+];
+const PRODUCT_SECTIONS=[
+ {h:'① 商品',f:[
+  {k:'status',l:'状態',t:'select',o:STATUS},
+  {k:'productName',l:'商品名',req:1,ph:'例：開きホッケ'},
+  {k:'species',l:'魚種・品目',ph:'例：ホッケ／紅はるか',list:['ホッケ','鮭','いくら','たらこ','雲丹','ホタテ','昆布','カニ','タコ','イカ','サンマ','ジャガイモ','玉ねぎ','サツマイモ','カボチャ','米']},
+  {k:'processing',l:'加工の形',ph:'例：開き',list:['丸','開き','切り身','フィレ','干物','塩蔵','醤油漬け','ボイル','むき身','加工品','生（青果）'],hint:'海鮮はすべて冷凍で扱う'},
+  {k:'custom',l:'要望に合わせた加工ができるか',t:'select',o:['','できる','要相談','できない']}
+ ]},
+ {h:'② 量と時期',f:[
+  {k:'spec',l:'規格・入数（1箱）',ph:'例：1枚250g×20枚／5kg'},
+  {k:'minQty',l:'最小の量',ph:'例：1箱から／10ケース'},
+  {k:'annualQty',l:'年間で出せる量',ph:'例：年2トン'},
+  {k:'season',l:'出せる時期（月）',t:'months'},
+  {k:'shelfLife',l:'賞味期限（冷凍）',ph:'例：冷凍で1年'}
+ ]},
+ {h:'③ 値段',f:[
+  {k:'price',l:'卸値（税抜・1箱）',t:'num',ph:'円'},
+  {k:'kgPrice',l:'kg単価',t:'num',ph:'円/kg'},
+  {k:'buyers',l:'いまの売り先と値段',t:'textarea',ph:'水戸さんの値付けとぶつからないか見る'}
+ ]},
+ {h:'④ 許可と表示',f:[
+  {k:'license',l:'製造の許可・食品表示',t:'select',o:['','整っている','一部（メモに書く）','これから','分からない'],hint:'水産加工・冷凍の営業許可／消費者に直接送れる施設か'}
+ ]},
+ {h:'⑤ 運び方',f:[
+  {k:'marketTruck',l:'札幌市場便に載せられるか・便の曜日',ph:'例：載せられる・火金'},
+  {k:'shipping',l:'札幌までの送料',ph:'例：1箱1,200円・生産者持ち'},
+  {k:'leadDays',l:'注文から出荷までの日数',ph:'例：3日'}
+ ]},
+ {h:'⑥ 見本・写真・動画・録音',f:[
+  {k:'sampleDate',l:'見本（送付日）',t:'date'},
+  {k:'photos',l:'写真・動画・録音（この商品）',t:'photos'}
+ ]},
+ {h:'⑦ メモ',f:[{k:'memo',l:'メモ',t:'textarea',ph:'気づいたこと・次にやること'}]}
+];
+const PRODUCT_FIELDS=PRODUCT_SECTIONS.flatMap(s=>s.f);
+const PROGRESS_KEYS=['productName','species','processing','spec','minQty','annualQty','season','shelfLife','price','license','marketTruck','shipping','leadDays'];
+
+/* ---------- 保存（IndexedDB） ---------- */
+let db;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('yuen-shiire',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('producers',{keyPath:'id'});const p=d.createObjectStore('products',{keyPath:'id'});p.createIndex('producerId','producerId');const ph=d.createObjectStore('photos',{keyPath:'id'});ph.createIndex('productId','productId');d.createObjectStore('kv')};r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error)})}
+function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode);const s=t.objectStore(store);let out;const r=fn(s);if(r&&'onsuccess' in r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})}
+const all=(st)=>tx(st,'readonly',s=>s.getAll());
+const get=(st,id)=>tx(st,'readonly',s=>s.get(id));
+const put=(st,v)=>tx(st,'readwrite',s=>s.put(v));
+const del=(st,id)=>tx(st,'readwrite',s=>s.delete(id));
+const byIdx=(st,ix,v)=>tx(st,'readonly',s=>s.index(ix).getAll(v));
+const kvGet=(k)=>tx('kv','readonly',s=>s.get(k));
+const kvSet=(k,v)=>tx('kv','readwrite',s=>s.put(v,k));
+
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nowIso=()=>new Date().toISOString();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+function toast(m,ms=2200){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms)}
+
+let settings={url:'',token:'',pioneer:'ダイキ'};
+
+/* ---------- 画面 ---------- */
+const view=$('#view');
+function setHeader(title,back){$('#ttl').textContent=title;const b=$('#back');b.hidden=!back;b.onclick=back?()=>{location.hash=back}:null}
+window.addEventListener('hashchange',route);
+$('#menu').onclick=()=>{location.hash='#settings'};
+function updOnline(){$('#offline').hidden=navigator.onLine}
+window.addEventListener('online',updOnline);window.addEventListener('offline',updOnline);
+
+async function route(){
+ const h=location.hash||'#';
+ window.scrollTo(0,0);
+ if(h.startsWith('#p/'))return showProducer(h.slice(3));
+ if(h.startsWith('#i/'))return showProduct(h.slice(3));
+ if(h.startsWith('#new-item/'))return newProduct(h.slice(10));
+ if(h==='#new')return newProducer();
+ if(h==='#settings')return showSettings();
+ return showList();
+}
+
+function isDirty(o){return !o.syncedAt||o.updatedAt>o.syncedAt}
+function progress(it){const n=PROGRESS_KEYS.filter(k=>{const v=it[k];return Array.isArray(v)?v.length:String(v??'').trim()}).length;return Math.round(n/PROGRESS_KEYS.length*100)}
+
+async function dirtyCount(){const [ps,is,phs]=await Promise.all([all('producers'),all('products'),all('photos')]);return ps.filter(isDirty).length+is.filter(isDirty).length+phs.filter(p=>!p.url&&p.blob).length}
+
+async function showList(){
+ setHeader('YUEN 仕入れ',null);
+ const [ps,is]=await Promise.all([all('producers'),all('products')]);
+ ps.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+ const dc=await dirtyCount();
+ let html=`<input class="search" id="q" type="search" placeholder="生産者・産地・商品で探す">`;
+ if(!ps.length)html+=`<div class="empty">まだ生産者がいません。<br>右下の「＋ 生産者」から登録します。<br>圏外でも入力できます。</div>`;
+ html+='<div id="list">'+ps.map(p=>{const items=is.filter(i=>i.producerId===p.id);const d=isDirty(p)||items.some(isDirty);const txt=[p.name,p.company,p.area,...items.map(i=>i.productName)].join(' ');
+  return `<div class="card" data-q="${esc(txt)}" onclick="location.hash='#p/${p.id}'"><div class="row"><div class="grow"><div class="title">${esc(p.name)}</div><div class="muted">${esc(p.area||'産地未入力')}・登録 ${esc(p.createdAt)}・${esc(p.pioneer)}</div></div>${d?'<span class="pill dirty">未送信</span>':''}</div><div class="muted" style="margin-top:6px">${items.length?items.map(i=>`<span class="pill">${esc(i.productName)}・${esc(i.status)}</span>`).join(''):'商品なし'}</div></div>`}).join('')+'</div>';
+ html+=`<button class="fab" onclick="location.hash='#new'">＋ 生産者</button>`;
+ html+=`<button class="syncbar" id="sync">${dc?`送る（${dc}件）`:'送信済み'}</button>`;
+ view.innerHTML=html;
+ $('#q').oninput=e=>{const q=e.target.value.trim();document.querySelectorAll('#list .card').forEach(c=>{c.style.display=!q||c.dataset.q.includes(q)?'':'none'})};
+ $('#sync').onclick=syncAll;
+}
+
+function fieldHtml(f,v){
+ const id='f_'+f.k;const req=f.req?' <b>必須</b>':'';
+ let inp;
+ if(f.t==='select')inp=`<select id="${id}">${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ else if(f.t==='textarea')inp=`<textarea id="${id}" placeholder="${esc(f.ph||'')}">${esc(v)}</textarea>`;
+ else if(f.t==='date')inp=`<input id="${id}" type="date" value="${esc(v)}">`;
+ else if(f.t==='num')inp=`<input id="${id}" type="text" inputmode="numeric" placeholder="${esc(f.ph||'')}" value="${esc(v)}">`;
+ else if(f.t==='months'){const on=new Set(v||[]);inp=`<div class="chips" id="${id}">${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>`<button type="button" data-m="${m}" class="${on.has(m)?'on':''}">${m}月</button>`).join('')}<button type="button" data-m="0" class="${on.has(0)?'on':''}">通年</button></div>`}
+ else if(f.t==='photos')inp=`<div data-media></div>`;
+ else inp=`<input id="${id}" type="text" placeholder="${esc(f.ph||'')}" value="${esc(v)}" ${f.list?`list="dl_${f.k}"`:''}>${f.list?`<datalist id="dl_${f.k}">${f.list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`;
+ const tag=(f.t==='photos'||f.t==='months')?'div':'label';
+ return `<${tag} class="f"><span>${esc(f.l)}${req}</span>${inp}${f.hint?`<small>${esc(f.hint)}</small>`:''}</${tag}>`;
+}
+function readFields(fields,obj){
+ for(const f of fields){if(f.t==='photos')continue;const el=document.getElementById('f_'+f.k);if(!el)continue;
+  if(f.t==='months')obj[f.k]=[...el.querySelectorAll('button.on')].map(b=>+b.dataset.m);
+  else obj[f.k]=el.value.trim()}
+ return obj;
+}
+function bindChips(){document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{b.classList.toggle('on');scheduleSave()})}
+
+/* 入力のたびに自動保存（保存ボタンを押し忘れても消えない） */
+let saveTimer=null,saveFn=null;
+function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveFn&&saveFn(),500)}
+function bindAutosave(){view.querySelectorAll('input,select,textarea').forEach(el=>{el.addEventListener('input',scheduleSave);el.addEventListener('change',scheduleSave)})}
+window.addEventListener('pagehide',()=>{if(saveTimer){clearTimeout(saveTimer);saveFn&&saveFn()}});
+
+async function newProducer(){
+ const p={id:uid(),name:'',company:'',area:'',contact:'',createdAt:today(),pioneer:settings.pioneer||'ダイキ',consent:'未',pmemo:'',updatedAt:nowIso(),syncedAt:null,_new:1};
+ return editProducer(p);
+}
+async function showProducer(id){const p=await get('producers',id);if(!p){location.hash='#';return}return editProducer(p)}
+async function editProducer(p){
+ const isNew=!!p._new;
+ setHeader(isNew?'生産者を登録':p.name,'#');
+ const items=isNew?[]:await byIdx('products','producerId',p.id);
+ items.sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
+ let html=`<div class="card">${PRODUCER_FIELDS.map(f=>fieldHtml(f,p[f.k])).join('')}</div>`;
+ if(isNew)html+=`<button class="btn" id="save">登録して商品を入れる</button>`;
+ else{
+  html+=`<h2>聞き取りの録音・写真・動画</h2><div class="card"><div class="muted" style="margin-bottom:8px">録る前に、相手にひと言ことわる。商品ごとの写真は商品の画面へ</div><div id="media_P:${p.id}"></div></div>`;
+  html+=`<h2>商品（${items.length}）</h2>`+items.map(i=>{const pr=progress(i);return `<div class="card" onclick="location.hash='#i/${i.id}'"><div class="row"><div class="grow"><div class="title">${esc(i.productName||'（商品名なし）')}</div><div class="muted">${esc(i.status)}${i.price?'・卸値 '+esc(i.price)+'円':''}</div></div>${isDirty(i)?'<span class="pill dirty">未送信</span>':''}</div><div class="bar"><i style="width:${pr}%"></i></div><div class="muted" style="margin-top:3px">聞き取り ${pr}%</div></div>`}).join('');
+  html+=`<button class="btn" onclick="location.hash='#new-item/${p.id}'">＋ 商品を足す</button>`;
+  html+=`<button class="btn warn" id="delp">この生産者を消す</button>`;
+ }
+ view.innerHTML=html;
+ const doSave=async(quiet)=>{const before=JSON.stringify(p);readFields(PRODUCER_FIELDS,p);if(!p.name)return false;if(!isNew&&JSON.stringify(p)===before)return true;p.updatedAt=nowIso();const c={...p};delete c._new;await put('producers',c);return true};
+ if(isNew){saveFn=null;$('#save').onclick=async()=>{readFields(PRODUCER_FIELDS,p);if(!p.name){toast('生産者の名前を入れてください');return}await doSave();location.replace('#new-item/'+p.id)}}
+ else{saveFn=()=>doSave(true);bindAutosave();renderMedia('P:'+p.id);
+  $('#delp').onclick=async()=>{if(items.some(i=>i.syncedAt)||p.syncedAt){if(!confirm('シートに送った分は、シートからは消えません（状態を「見送り」にする方がおすすめ）。このスマホからだけ消しますか？'))return}else if(!confirm('この生産者と商品を消しますか？'))return;
+   for(const i of items){for(const ph of await byIdx('photos','productId',i.id))await del('photos',ph.id);await del('products',i.id)}for(const ph of await byIdx('photos','productId','P:'+p.id))await del('photos',ph.id);await del('producers',p.id);location.hash='#'}}
+}
+
+async function newProduct(pid){
+ const p=await get('producers',pid);if(!p){location.hash='#';return}
+ const it={id:uid(),producerId:pid,createdAt:today(),status:'聞き取り中',season:[],updatedAt:nowIso(),syncedAt:null};
+ PRODUCT_FIELDS.forEach(f=>{if(!(f.k in it)&&f.t!=='photos')it[f.k]=''});
+ it.status='聞き取り中';
+ await put('products',it);
+ location.replace('#i/'+it.id);
+}
+async function showProduct(id){
+ const it=await get('products',id);if(!it){location.hash='#';return}
+ const p=await get('producers',it.producerId);
+ setHeader((p?p.name+'｜':'')+(it.productName||'商品'),'#p/'+it.producerId);
+ let html='';
+ for(const s of PRODUCT_SECTIONS)html+=`<h2>${esc(s.h)}</h2><div class="card">${s.f.map(f=>fieldHtml(f,it[f.k])).join('')}</div>`;
+ html+=`<button class="btn sub" onclick="location.hash='#p/${it.producerId}'">生産者に戻る</button><button class="btn warn" id="deli">この商品を消す</button>`;
+ view.innerHTML=html;
+ bindChips();
+ saveFn=async()=>{const before=JSON.stringify(it);readFields(PRODUCT_FIELDS,it);if(JSON.stringify(it)===before)return;it.updatedAt=nowIso();await put('products',it);setHeader((p?p.name+'｜':'')+(it.productName||'商品'),'#p/'+it.producerId)};
+ bindAutosave();
+ const mb=view.querySelector('[data-media]');if(mb){mb.id='media_'+it.id;renderMedia(it.id)}
+ $('#deli').onclick=async()=>{if(it.syncedAt&&!confirm('シートに送った分は、シートからは消えません（状態を「見送り」にする方がおすすめ）。このスマホからだけ消しますか？'))return;if(!it.syncedAt&&!confirm('この商品を消しますか？'))return;
+  for(const ph of await byIdx('photos','productId',it.id))await del('photos',ph.id);await del('products',it.id);location.hash='#p/'+it.producerId};
+}
+/* ---------- 写真・動画・録音 ---------- */
+// 保存先は photos（productId＝商品ID。生産者の聞き取りの分は 'P:'＋生産者ID）
+const kindOf=m=>m.kind||'photo';
+const KIND_LABEL={photo:'写真',video:'動画',audio:'録音'};
+const MAX_MEDIA=300*1048576;
+async function touchOwner(ownerId){
+ if(ownerId.startsWith('P:')){const p=await get('producers',ownerId.slice(2));if(p){p.updatedAt=nowIso();await put('producers',p)}}
+ else{const i=await get('products',ownerId);if(i){i.updatedAt=nowIso();await put('products',i)}}
+}
+async function addMedia(ownerId,kind,blob,extra={}){
+ await put('photos',{id:uid(),productId:ownerId,kind,blob,mime:blob.type||'',size:blob.size,createdAt:nowIso(),url:'',...extra});
+ await touchOwner(ownerId);
+}
+const fmtSize=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.ceil(n/1024)+'KB';
+const fmtDur=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+async function renderMedia(ownerId){
+ const box=document.getElementById('media_'+ownerId);if(!box)return;
+ const ms=(await byIdx('photos','productId',ownerId)).sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
+ box.innerHTML=`<div class="photos">${ms.map(m=>{const k=kindOf(m);
+   const inner=(k==='photo'&&m.blob)?`<img src="${URL.createObjectURL(m.blob)}">`:`<div class="mi">${k==='video'?'▶︎':k==='audio'?'🎙':'🖼'}<span>${KIND_LABEL[k]}${m.dur?' '+fmtDur(m.dur):''}</span><span>${m.size?fmtSize(m.size):''}</span></div>`;
+   return `<div class="ph" data-open="${m.id}">${inner}<i>${m.url?'送信済':'未送信'}</i>${m.url?'':`<button type="button" data-del="${m.id}">×</button>`}</div>`}).join('')}</div>
+  <div class="mbtns">
+   <label class="mb">📷 写真<input type="file" accept="image/*" multiple hidden data-kind="photo"></label>
+   <label class="mb">🎥 動画<input type="file" accept="video/*" hidden data-kind="video"></label>
+   <button type="button" class="mb" data-rec>🎙 録音</button>
+  </div>
+  <label class="mb wide">録音ファイルを選ぶ（ボイスメモなど）<input type="file" accept="audio/*" hidden data-kind="audio"></label>`;
+ box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async e=>{e.stopPropagation();if(!confirm('これを消しますか？'))return;await del('photos',b.dataset.del);renderMedia(ownerId)});
+ box.querySelectorAll('[data-open]').forEach(el=>el.onclick=()=>openMedia(el.dataset.open));
+ box.querySelectorAll('input[data-kind]').forEach(inp=>inp.onchange=async e=>{
+  const kind=inp.dataset.kind;
+  for(const f of e.target.files){
+   try{
+    if(kind==='photo')await addMedia(ownerId,'photo',await shrink(f,1600,0.82));
+    else{
+     if(f.size>MAX_MEDIA&&!confirm(`${fmtSize(f.size)}あります。送るのに時間がかかります（電波のよい所で送る）。入れますか？`))continue;
+     await addMedia(ownerId,kind,f,{dur:await mediaDuration(f,kind),name:f.name});
+    }
+   }catch(err){toast('読めませんでした')}
+  }
+  renderMedia(ownerId)});
+ box.querySelector('[data-rec]').onclick=()=>startRecorder(ownerId);
+}
+function mediaDuration(blob,kind){return new Promise(r=>{const el=document.createElement(kind==='video'?'video':'audio');el.preload='metadata';const u=URL.createObjectURL(blob);const done=d=>{URL.revokeObjectURL(u);r(d)};el.onloadedmetadata=()=>done(isFinite(el.duration)?el.duration:0);el.onerror=()=>done(0);setTimeout(()=>done(0),4000);el.src=u})}
+async function openMedia(id){
+ const m=await get('photos',id);if(!m)return;const k=kindOf(m);
+ if(!m.blob){if(m.url)window.open(m.url,'_blank');return}
+ const src=URL.createObjectURL(m.blob);
+ const tag=k==='photo'?`<img src="${src}">`:k==='video'?`<video src="${src}" controls playsinline></video>`:`<audio src="${src}" controls></audio>`;
+ const ov=document.createElement('div');ov.className='overlay';
+ ov.innerHTML=`<div class="ovin">${tag}<div style="color:#ddd;font-size:13px;margin-top:8px">${KIND_LABEL[k]}・${esc(new Date(m.createdAt).toLocaleString('ja-JP'))}${m.size?'・'+fmtSize(m.size):''}${m.url?`・<a href="${esc(m.url)}" target="_blank" style="color:#bfe">ドライブで開く</a>`:''}</div><button class="btn sub" style="margin-top:12px">閉じる</button></div>`;
+ ov.querySelector('button').onclick=()=>{ov.remove();URL.revokeObjectURL(src)};
+ document.body.appendChild(ov);
+}
+/* 録音：画面を点けたまま使う。アプリを切り替えたら、そこまでを保存する */
+async function startRecorder(ownerId){
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('この端末では録音できません。ボイスメモで録って「録音ファイルを選ぶ」から入れてください',5000);return}
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('マイクを使えません（設定でマイクを許可してください）',4000);return}
+ const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+ const mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:64000}:{});
+ const chunks=[];const t0=Date.now();let wake=null,cancel=false,hidden=false;
+ try{wake=navigator.wakeLock?await navigator.wakeLock.request('screen'):null}catch(e){}
+ const ov=document.createElement('div');ov.className='overlay';
+ ov.innerHTML=`<div class="ovin rec"><div class="dot"></div><div class="rect" id="rect">0:00</div><div style="color:#ddd;font-size:13px;margin:6px 0 16px">録音中。画面を点けたまま、アプリを切り替えない</div><button class="btn" id="recstop">■ 止めて保存</button><button class="btn sub" id="reccancel">やめる（保存しない）</button></div>`;
+ document.body.appendChild(ov);
+ const timer=setInterval(()=>{const e=document.getElementById('rect');if(e)e.textContent=fmtDur((Date.now()-t0)/1000)},500);
+ const onHide=()=>{if(document.hidden&&mr.state==='recording'){hidden=true;mr.stop()}};
+ document.addEventListener('visibilitychange',onHide);
+ mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ mr.onstop=async()=>{
+  const dur=(Date.now()-t0)/1000;
+  clearInterval(timer);stream.getTracks().forEach(t=>t.stop());try{wake&&wake.release()}catch(e){};ov.remove();document.removeEventListener('visibilitychange',onHide);
+  if(cancel||!chunks.length)return;
+  await addMedia(ownerId,'audio',new Blob(chunks,{type:mr.mimeType||mime||'audio/mp4'}),{dur});
+  toast(hidden?`アプリを離れたので、そこまで（${fmtDur(dur)}）を保存しました`:`録音を保存しました（${fmtDur(dur)}）`,3500);
+  renderMedia(ownerId)};
+ ov.querySelector('#recstop').onclick=()=>mr.stop();
+ ov.querySelector('#reccancel').onclick=()=>{if(!confirm('この録音を捨てますか？'))return;cancel=true;mr.stop()};
+ mr.start(1000);
+}
+function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight;const r=Math.min(1,max/Math.max(w,h));w=Math.round(w*r);h=Math.round(h*r);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',q)};img.onerror=rej;img.src=u})}
+
+/* ---------- シートへ送る ---------- */
+const SHEET_HEAD=['No','登録日','開拓者','状態','生産者・加工業者','産地（市町村）','窓口・連絡先','商品名','魚種','加工の形（開き・切り身など）','規格・入数（1箱）','卸値（税抜・1箱）','kg単価','最小の量','年間で出せる量','出せる時期（月）','賞味期限（冷凍）','製造の許可・食品表示','札幌市場便に載せられるか・便の曜日','札幌までの送料','注文から出荷までの日数','見本（送付日）','写真','いまの売り先と値段','要望に合わせた加工ができるか','メモ','会社名・屋号','撮影の同意','生産者のメモ','動画・録音（この商品）','聞き取りの録音・写真・動画（生産者）','更新日時','商品ID','生産者ID'];
+const monthsTxt=a=>!a||!a.length?'':a.includes(0)?'通年':a.slice().sort((x,y)=>x-y).map(m=>m+'月').join('・');
+function toRow(p,i,media){
+ i=i||{};media=(media||[]).filter(m=>m.url).sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
+ const mine=media.filter(m=>m.productId===i.id),pm=media.filter(m=>m.productId==='P:'+p.id);
+ const photoUrls=mine.filter(m=>kindOf(m)==='photo').map(m=>m.url);
+ return {'登録日':p.createdAt,'開拓者':p.pioneer,'状態':i.status||'聞き取り中','生産者・加工業者':p.name,'産地（市町村）':p.area,'窓口・連絡先':p.contact,'商品名':i.productName||'','魚種':i.species||'','加工の形（開き・切り身など）':i.processing||'','規格・入数（1箱）':i.spec||'','卸値（税抜・1箱）':i.price||'','kg単価':i.kgPrice||'','最小の量':i.minQty||'','年間で出せる量':i.annualQty||'','出せる時期（月）':monthsTxt(i.season),'賞味期限（冷凍）':i.shelfLife||'','製造の許可・食品表示':i.license||'','札幌市場便に載せられるか・便の曜日':i.marketTruck||'','札幌までの送料':i.shipping||'','注文から出荷までの日数':i.leadDays||'','見本（送付日）':i.sampleDate||'','写真':(photoUrls||[]).join('\n'),'いまの売り先と値段':i.buyers||'','要望に合わせた加工ができるか':i.custom||'','メモ':i.memo||'','会社名・屋号':p.company||'','撮影の同意':p.consent||'','生産者のメモ':p.pmemo||'','動画・録音（この商品）':mine.filter(m=>kindOf(m)!=='photo').map(m=>KIND_LABEL[kindOf(m)]+' '+m.url).join('\n'),'聞き取りの録音・写真・動画（生産者）':pm.map(m=>KIND_LABEL[kindOf(m)]+' '+m.url).join('\n'),'更新日時':new Date().toLocaleString('ja-JP'),'商品ID':i.id||('p-'+p.id),'生産者ID':p.id};
+}
+async function post(body){
+ const r=await fetch(settings.url,{method:'POST',body:JSON.stringify({...body,token:settings.token})});
+ const j=await r.json();if(!j.ok)throw new Error(j.error||'送信に失敗');return j;
+}
+let syncing=false;
+const EXT={'image/jpeg':'jpg','video/quicktime':'mov','video/mp4':'mp4','audio/mp4':'m4a','audio/x-m4a':'m4a','audio/mpeg':'mp3','audio/webm':'webm','audio/wav':'wav','audio/x-wav':'wav','video/webm':'webm'};
+function mediaName(m,p,i){
+ const base=(m.mime||'').split(';')[0];
+ const ext=EXT[base]||(m.name&&m.name.includes('.')?m.name.split('.').pop():kindOf(m)==='photo'?'jpg':'bin');
+ return `${p?p.name:'生産者'}_${i?(i.productName||'商品'):'聞き取り'}_${KIND_LABEL[kindOf(m)]}_${m.createdAt.slice(0,10)}_${m.id}.${ext}`.replace(/[\\/:*?"<>|]/g,'_');
+}
+const CHUNK=8*1024*1024; // 256KBの倍数
+async function uploadBig(m,name,show){
+ if(!m.session){const j=await post({action:'startUpload',name,mime:(m.mime||m.blob.type||'application/octet-stream').split(';')[0],size:m.blob.size});m.session=j.session;m.offset=0;await put('photos',m)}
+ while(true){
+  const start=m.offset||0,end=Math.min(start+CHUNK,m.blob.size);
+  show(Math.round(start/m.blob.size*100));
+  let j;
+  try{j=await post({action:'chunk',session:m.session,start,total:m.blob.size,data:await blobToB64(m.blob.slice(start,end))})}
+  catch(e){if(/やり直し/.test(e.message)){m.session='';m.offset=0;await put('photos',m)}throw e}
+  if(j.done){m.url=j.url;break}
+  m.offset=j.next;await put('photos',m);
+ }
+ m.session='';
+ if(kindOf(m)==='video')m.blob=null; // 送り終えた動画はスマホから外して容量を空ける（ドライブに残る）
+ await put('photos',m);
+}
+async function syncAll(){
+ if(syncing)return;
+ if(!settings.url||!settings.token){toast('先に「設定」で接続コードを貼ってください');location.hash='#settings';return}
+ if(!navigator.onLine){toast('圏外です。電波のある所で押してください');return}
+ syncing=true;const btn=$('#sync');const show=t=>{if(btn)btn.textContent=t};show('送信中…');
+ let wake=null;try{wake=navigator.wakeLock?await navigator.wakeLock.request('screen'):null}catch(e){}
+ let sentMedia=0,rowsN=0;
+ try{
+  const [ps,is,ms]=await Promise.all([all('producers'),all('products'),all('photos')]);
+  const pmap=Object.fromEntries(ps.map(p=>[p.id,p]));const imap=Object.fromEntries(is.map(i=>[i.id,i]));
+  // 1) 写真・動画・録音を先に送る（小さい物から）
+  const pend=ms.filter(m=>!m.url&&m.blob&&(imap[m.productId]||pmap[m.productId.slice(2)])).sort((a,b)=>a.blob.size-b.blob.size);
+  for(let n=0;n<pend.length;n++){const m=pend[n];
+   const i=imap[m.productId]||null,p=i?pmap[i.producerId]:pmap[m.productId.slice(2)];
+   const label=`${KIND_LABEL[kindOf(m)]} ${n+1}/${pend.length}`;show(label);
+   if(kindOf(m)==='photo'){const j=await post({action:'photo',name:mediaName(m,p,i),data:await blobToB64(m.blob)});m.url=j.url;await put('photos',m)}
+   else await uploadBig(m,mediaName(m,p,i),pc=>show(`${label}（${pc}%）`));
+   await touchOwner(m.productId);sentMedia++;
+  }
+  // 2) 変わった生産者の行をまとめて送る
+  const [ps2,is2,ms2]=await Promise.all([all('producers'),all('products'),all('photos')]);
+  const dirtyP=ps2.filter(p=>isDirty(p)||is2.some(i=>i.producerId===p.id&&isDirty(i)));
+  const rows=[];
+  for(const p of dirtyP){const items=is2.filter(i=>i.producerId===p.id);
+   if(!items.length)rows.push(toRow(p,null,ms2));
+   for(const i of items)rows.push(toRow(p,i,ms2))}
+  if(rows.length){show('シートに書き込み中…');await post({action:'upsert',head:SHEET_HEAD,rows});rowsN=rows.length;
+   const t=nowIso();for(const p of dirtyP){p.syncedAt=t;if(p.updatedAt>t)p.updatedAt=t;await put('producers',p);for(const i of is2.filter(i=>i.producerId===p.id)){i.syncedAt=t;if(i.updatedAt>t)i.updatedAt=t;await put('products',i)}}}
+  await kvSet('lastSync',nowIso());
+  toast(rowsN||sentMedia?`送りました（${rowsN}行・写真や録音${sentMedia}件）`:'送るものはありません');
+ }catch(e){toast(`途中で止まりました（${sentMedia}件は送信済み）：${e.message}。電波のよい所でもう一度押すと続きから送ります`,6000)}
+ finally{syncing=false;try{wake&&wake.release()}catch(e){};route()}
+}
+function blobToB64(b){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(b)})}
+
+/* ---------- 設定・書き出し ---------- */
+async function showSettings(){
+ setHeader('設定','#');saveFn=null;
+ const last=await kvGet('lastSync');
+ const persisted=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():false;
+ view.innerHTML=`
+ <h2>シートとの接続</h2><div class="card">
+  <label class="f"><span>接続コード</span><textarea id="code" placeholder="Macから送られた接続コードを貼る">${settings.url?'（接続済み）':''}</textarea><small>${settings.url?'接続済み。貼り直すと上書きします':'GASの setup で表示されるコードを貼ります'}</small></label>
+  <button class="btn" id="savecode">接続する</button>
+  <button class="btn sub" id="test">接続を試す</button>
+  <div class="muted">最後に送った日時：${last?new Date(last).toLocaleString('ja-JP'):'まだ'}</div></div>
+ <h2>入力の既定</h2><div class="card">${fieldHtml({k:'defp',l:'開拓者の既定',t:'select',o:PIONEERS},settings.pioneer)}</div>
+ <h2>書き出し・控え</h2><div class="card">
+  <button class="btn sub" id="csv">Excelで開ける表（CSV）を書き出す</button>
+  <button class="btn sub" id="bk">控えを書き出す（機種変更用）</button>
+  <label class="btn sub" style="text-align:center">控えを読み込む<input type="file" accept="application/json" hidden id="rs"></label>
+  <div class="muted">端末の保存：${persisted?'消えにくい設定になっています':'ホーム画面に追加して使うと消えにくくなります'}</div></div>
+ <div class="muted" style="text-align:center;margin-top:14px">YUEN 仕入れ v${APP_VER}</div>`;
+ $('#savecode').onclick=async()=>{const v=$('#code').value.trim();try{const o=JSON.parse(decodeURIComponent(escape(atob(v.replace(/\s/g,'')))));if(!o.u||!o.t)throw 0;settings.url=o.u;settings.token=o.t;await kvSet('settings',settings);toast('接続しました');showSettings()}catch(e){toast('接続コードを読めませんでした')}};
+ $('#test').onclick=async()=>{try{const j=await post({action:'ping'});toast('つながりました：'+(j.sheet||'シート'))}catch(e){toast('つながりません：'+e.message,4000)}};
+ $('#f_defp').onchange=async e=>{settings.pioneer=e.target.value;await kvSet('settings',settings);toast('保存しました')};
+ $('#csv').onclick=exportCsv;$('#bk').onclick=exportBackup;$('#rs').onchange=importBackup;
+}
+async function exportCsv(){
+ const [ps,is,phs]=await Promise.all([all('producers'),all('products'),all('photos')]);
+ const rows=[];for(const p of ps.sort((a,b)=>a.createdAt.localeCompare(b.createdAt))){const items=is.filter(i=>i.producerId===p.id);if(!items.length)rows.push(toRow(p,null,phs));for(const i of items)rows.push(toRow(p,i,phs))}
+ const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv='﻿'+[SHEET_HEAD.map(q).join(','),...rows.map((r,n)=>SHEET_HEAD.map(h=>q(h==='No'?n+1:r[h])).join(','))].join('\r\n');
+ share(new Blob([csv],{type:'text/csv'}),`YUEN_仕入れリスト_${today()}.csv`);
+}
+async function exportBackup(){
+ const [ps,is,phs]=await Promise.all([all('producers'),all('products'),all('photos')]);
+ const photos=[];for(const ph of phs)photos.push({...ph,blob:ph.blob?await blobToB64(ph.blob):null});
+ share(new Blob([JSON.stringify({v:1,ps,is,photos})],{type:'application/json'}),`YUEN_仕入れ_控え_${today()}.json`);
+}
+async function importBackup(e){
+ const f=e.target.files[0];if(!f)return;if(!confirm('控えを読み込みます。同じ生産者・商品は控えの中身で上書きします。よいですか？'))return;
+ try{const o=JSON.parse(await f.text());for(const p of o.ps)await put('producers',p);for(const i of o.is)await put('products',i);
+  for(const ph of o.photos){let blob=null;if(ph.blob){const bin=atob(ph.blob);const u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);blob=new Blob([u],{type:ph.mime||'image/jpeg'})}await put('photos',{...ph,blob})}
+  toast('読み込みました');location.hash='#'}catch(err){toast('読み込めませんでした')}
+}
+async function share(blob,name){
+ const file=new File([blob],name,{type:blob.type});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+}
+
+/* ---------- 起動 ---------- */
+(async()=>{
+ await openDB();
+ const s=await kvGet('settings');if(s)settings={...settings,...s};
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ updOnline();route();
+})();
+</script>
+</body>
+</html>
