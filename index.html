@@ -77,7 +77,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g);border-color:
 <div id="toast" class="toast"></div>
 <script>
 'use strict';
-const APP_VER='1.1.1';
+const APP_VER='1.1.2';
 /* ---------- 項目の定義（仕入れリスト_20261212.xlsx の列に合わせる） ---------- */
 const STATUS=['聞き取り中','見本待ち','条件待ち','提案中','取引中','見送り'];
 const PIONEERS=['ダイキ','水戸さん','根本さん','その他'];
@@ -358,7 +358,9 @@ function toRow(p,i,media){
  return {'登録日':p.createdAt,'開拓者':p.pioneer,'状態':i.status||'聞き取り中','生産者・加工業者':p.name,'産地（市町村）':p.area,'窓口・連絡先':p.contact,'商品名':i.productName||'','魚種':i.species||'','加工の形（開き・切り身など）':i.processing||'','規格・入数（1箱）':i.spec||'','卸値（税抜・1箱）':i.price||'','kg単価':i.kgPrice||'','最小の量':i.minQty||'','年間で出せる量':i.annualQty||'','出せる時期（月）':monthsTxt(i.season),'賞味期限（冷凍）':i.shelfLife||'','製造の許可・食品表示':i.license||'','札幌市場便に載せられるか・便の曜日':i.marketTruck||'','札幌までの送料':i.shipping||'','注文から出荷までの日数':i.leadDays||'','見本（送付日）':i.sampleDate||'','写真':(photoUrls||[]).join('\n'),'いまの売り先と値段':i.buyers||'','要望に合わせた加工ができるか':i.custom||'','メモ':i.memo||'','会社名・屋号':p.company||'','撮影の同意':p.consent||'','生産者のメモ':p.pmemo||'','動画・録音（この商品）':mine.filter(m=>kindOf(m)!=='photo').map(m=>KIND_LABEL[kindOf(m)]+' '+m.url).join('\n'),'聞き取りの録音・写真・動画（生産者）':pm.map(m=>KIND_LABEL[kindOf(m)]+' '+m.url).join('\n'),'更新日時':new Date().toLocaleString('ja-JP'),'商品ID':i.id||('p-'+p.id),'生産者ID':p.id};
 }
 async function post(body){
- const r=await fetch(settings.url,{method:'POST',body:JSON.stringify({...body,token:settings.token})});
+ const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),180000);
+ let r;try{r=await fetch(settings.url,{method:'POST',body:JSON.stringify({...body,token:settings.token}),signal:ac.signal})}
+ catch(e){throw new Error(e.name==='AbortError'?'時間切れ（電波の良い所でもう一度「送る」）':'通信できませんでした：'+e.message)}finally{clearTimeout(tm)}
  const j=await r.json();if(!j.ok)throw new Error(j.error||'送信に失敗');return j;
 }
 let syncing=false;
@@ -368,12 +370,12 @@ function mediaName(m,p,i){
  const ext=EXT[base]||(m.name&&m.name.includes('.')?m.name.split('.').pop():kindOf(m)==='photo'?'jpg':'bin');
  return `${p?p.name:'生産者'}_${i?(i.productName||'商品'):'聞き取り'}_${KIND_LABEL[kindOf(m)]}_${m.createdAt.slice(0,10)}_${m.id}.${ext}`.replace(/[\\/:*?"<>|]/g,'_');
 }
-const CHUNK=8*1024*1024; // 256KBの倍数
+const CHUNK=2*1024*1024; // 256KBの倍数（スマホの回線でも1回が短く済むよう2MB）
 async function uploadBig(m,name,show){
  if(!m.session){const j=await post({action:'startUpload',name,mime:(m.mime||m.blob.type||'application/octet-stream').split(';')[0],size:m.blob.size});m.session=j.session;m.offset=0;await put('photos',m)}
  while(true){
   const start=m.offset||0,end=Math.min(start+CHUNK,m.blob.size);
-  show(Math.round(start/m.blob.size*100));
+  show(Math.round(start/m.blob.size*100)+'% '+(m.blob.size/1048576).toFixed(1)+'MB');
   let j;
   try{j=await post({action:'chunk',session:m.session,start,total:m.blob.size,data:await blobToB64(m.blob.slice(start,end))})}
   catch(e){if(/やり直し/.test(e.message)){m.session='';m.offset=0;await put('photos',m)}throw e}
@@ -400,7 +402,7 @@ async function syncAll(){
    const i=imap[m.productId]||null,p=i?pmap[i.producerId]:pmap[m.productId.slice(2)];
    const label=`${KIND_LABEL[kindOf(m)]} ${n+1}/${pend.length}`;show(label);
    if(kindOf(m)==='photo'){const j=await post({action:'photo',name:mediaName(m,p,i),data:await blobToB64(m.blob)});m.url=j.url;await put('photos',m)}
-   else await uploadBig(m,mediaName(m,p,i),pc=>show(`${label}（${pc}%）`));
+   else await uploadBig(m,mediaName(m,p,i),pc=>show(`${label}（${pc}）`));
    await touchOwner(m.productId);sentMedia++;
   }
   // 2) 変わった生産者の行をまとめて送る
@@ -417,7 +419,13 @@ async function syncAll(){
  }catch(e){toast(`途中で止まりました（${sentMedia}件は送信済み）：${e.message}。電波のよい所でもう一度押すと続きから送ります`,6000)}
  finally{syncing=false;try{wake&&wake.release()}catch(e){};route()}
 }
-function blobToB64(b){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(b)})}
+function abToB64(ab){const a=new Uint8Array(ab);let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)}
+function readerB64(b){return new Promise((r,j)=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.onerror=()=>j(new Error('ファイルを読めませんでした'));fr.readAsDataURL(b)})}
+function withTimeout(pr,ms,msg){return Promise.race([pr,new Promise((_,j)=>setTimeout(()=>j(new Error(msg)),ms))])}
+async function blobToB64(b){
+ try{return abToB64(await withTimeout(b.arrayBuffer(),30000,'ファイルの読み込みが止まりました'))}
+ catch(e){return await withTimeout(readerB64(b),30000,'ファイルの読み込みが止まりました（'+e.message+'）')}
+}
 
 /* ---------- 設定・書き出し ---------- */
 async function showSettings(){
