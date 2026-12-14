@@ -39,6 +39,7 @@ input,select,textarea{width:100%;font-size:16px;padding:10px 11px;border:1px sol
 textarea{min-height:76px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--g);border-color:transparent}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+.prow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed var(--line)}.prow input,.prow select{min-width:0}.prow [data-pc]{flex:1 1 100%}.prow [data-pa]{flex:1.4}.prow select{flex:1}.prow button{flex:0 0 36px;border:1px solid var(--line);background:#fff;border-radius:8px;color:var(--sub)}
 .chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 11px;font-size:14px;color:var(--ink)}
 .chips button.on{background:var(--g);border-color:var(--g);color:#fff}
 .btn{display:block;width:100%;border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:700;background:var(--g);color:#fff;margin:8px 0}
@@ -77,39 +78,45 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--g);border-color:
 <div id="toast" class="toast"></div>
 <script>
 'use strict';
-const APP_VER='1.1.2';
+const APP_VER='1.2.0';
 /* ---------- 項目の定義（仕入れリスト_20261212.xlsx の列に合わせる） ---------- */
 const STATUS=['聞き取り中','見本待ち','条件待ち','提案中','取引中','見送り'];
 const PIONEERS=['ダイキ','水戸さん','根本さん','その他'];
 const CONSENT=['未','済（大冒険・HOKUSAN-TV・水戸青果HP/SNS）','一部のみ（メモに書く）','撮影なし'];
-const PRODUCER_FIELDS=[
+const PRODUCER_TOP=[
  {k:'name',l:'生産者・加工業者',req:1,ph:'例：白浜修平さん'},
- {k:'company',l:'会社名・屋号',ph:'例：〇〇水産'},
+ {k:'company',l:'会社名・屋号',ph:'例：〇〇水産／〇〇ファーム'},
  {k:'area',l:'産地（市町村）',ph:'例：羅臼町'},
- {k:'contact',l:'窓口・連絡先',t:'textarea',ph:'電話・メール・LINE・担当者'},
+ {k:'contact',l:'窓口・連絡先',t:'textarea',ph:'電話・メール・LINE・担当者'}
+];
+const PRODUCER_BOTTOM=[
  {k:'createdAt',l:'登録日',t:'date',hint:'折半の線引きになる日付。初めて話を聞いた日'},
  {k:'pioneer',l:'開拓者',t:'select',o:PIONEERS,hint:'誰が見つけてつないだ生産者か'},
  {k:'consent',l:'撮影の同意',t:'select',o:CONSENT,hint:'大冒険・HOKUSAN-TVのTikTokと、水戸青果のHP・SNSの両方で使うことの同意'},
+ {k:'plans',l:'これから作る予定',t:'textarea',ph:'例：来年からシルクスイートを30a・干し芋の加工場を建てたい',hint:'品目・時期・量。水戸さんが先に売り先を考えられる'},
  {k:'pmemo',l:'生産者のメモ',t:'textarea',ph:'人柄・こだわり・きっかけ・次の連絡日'}
 ];
+const PRODUCER_FIELDS=[...PRODUCER_TOP,...PRODUCER_BOTTOM];
 const PRODUCT_SECTIONS=[
  {h:'① 商品',f:[
   {k:'status',l:'状態',t:'select',o:STATUS},
-  {k:'productName',l:'商品名',req:1,ph:'例：開きホッケ'},
-  {k:'species',l:'魚種・品目',ph:'例：ホッケ／紅はるか',list:['ホッケ','鮭','いくら','たらこ','雲丹','ホタテ','昆布','カニ','タコ','イカ','サンマ','ジャガイモ','玉ねぎ','サツマイモ','カボチャ','米']},
+  {k:'productName',l:'商品名（野菜の種類・魚など）',req:1,ph:'例：サツマイモ／開きホッケ'},
+  {k:'species',l:'品種・魚種',ph:'例：紅はるか・シルクスイート／ホッケ',hint:'品種が複数なら「・」で並べる。品種で値段が違えば、値段の条件に書くか商品を分ける',list:['ホッケ','鮭','いくら','たらこ','雲丹','ホタテ','昆布','カニ','タコ','イカ','サンマ','ジャガイモ','玉ねぎ','サツマイモ','カボチャ','米']},
   {k:'processing',l:'加工の形',ph:'例：開き',list:['丸','開き','切り身','フィレ','干物','塩蔵','醤油漬け','ボイル','むき身','加工品','生（青果）'],hint:'海鮮はすべて冷凍で扱う'},
+  {k:'value',l:'付加価値（こだわり・強み）',t:'textarea',ph:'例：減農薬・熟成させて糖度が高い・選別が丁寧・自分で加工できる'},
   {k:'custom',l:'要望に合わせた加工ができるか',t:'select',o:['','できる','要相談','できない']}
  ]},
  {h:'② 量と時期',f:[
-  {k:'spec',l:'規格・入数（1箱）',ph:'例：1枚250g×20枚／5kg'},
+  {k:'spec',l:'規格・入数',ph:'例：10kg箱／100g袋／1枚250g×20枚'},
   {k:'minQty',l:'最小の量',ph:'例：1箱から／10ケース'},
   {k:'annualQty',l:'年間で出せる量',ph:'例：年2トン'},
-  {k:'season',l:'出せる時期（月）',t:'months'},
-  {k:'shelfLife',l:'賞味期限（冷凍）',ph:'例：冷凍で1年'}
+  {k:'season',l:'出せる時期',t:'months'},
+  {k:'seasonNote',l:'時期のくわしいところ',ph:'例：10月末〜11月中旬・貯蔵して2月まで'},
+  {k:'shelfLife',l:'賞味期限・日持ち',ph:'例：冷凍で1年／常温で2週間'}
  ]},
  {h:'③ 値段',f:[
-  {k:'price',l:'卸値（税抜・1箱）',t:'num',ph:'円'},
-  {k:'kgPrice',l:'kg単価',t:'num',ph:'円/kg'},
+  {k:'prices',l:'値段（条件ごと）',t:'prices',hint:'選別込み／収穫そのまま／洗い済み など、条件ごとに1行。幅があれば「200〜250」'},
+  {k:'priceMemo',l:'値段のメモ',t:'textarea',ph:'例：洗うかどうかで変わる・送料別・税込か税抜か'},
   {k:'buyers',l:'いまの売り先と値段',t:'textarea',ph:'水戸さんの値付けとぶつからないか見る'}
  ]},
  {h:'④ 許可と表示',f:[
@@ -127,7 +134,12 @@ const PRODUCT_SECTIONS=[
  {h:'⑦ メモ',f:[{k:'memo',l:'メモ',t:'textarea',ph:'気づいたこと・次にやること'}]}
 ];
 const PRODUCT_FIELDS=PRODUCT_SECTIONS.flatMap(s=>s.f);
-const PROGRESS_KEYS=['productName','species','processing','spec','minQty','annualQty','season','shelfLife','price','license','marketTruck','shipping','leadDays'];
+const PROGRESS_KEYS=['productName','species','value','spec','annualQty','season','shelfLife','prices','license','marketTruck','shipping','leadDays'];
+const UNITS=['円/kg','円/箱','円/袋','円/個','円/本','円/枚','円/頭','円'];
+// 1.1.x までの「卸値（1箱）」「kg単価」を値段の行に読み替える
+function pricesOf(i){if(Array.isArray(i.prices))return i.prices;const a=[];if(i.price)a.push({c:'卸値（1箱）',a:String(i.price),u:'円/箱'});if(i.kgPrice)a.push({c:'',a:String(i.kgPrice),u:'円/kg'});return a}
+const priceLine=r=>(r.c?r.c+'：':'')+(r.a||'')+(r.a?r.u:'');
+const pricesTxt=i=>pricesOf(i).filter(r=>r.a||r.c).map(priceLine).join('\n');
 
 /* ---------- 保存（IndexedDB） ---------- */
 let db;
@@ -144,6 +156,7 @@ const kvSet=(k,v)=>tx('kv','readwrite',s=>s.put(v,k));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const nowIso=()=>new Date().toISOString();
+const localDate=iso=>{const d=new Date(iso);return isNaN(d)?String(iso).slice(0,10):d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 function toast(m,ms=2200){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms)}
@@ -170,7 +183,7 @@ async function route(){
 }
 
 function isDirty(o){return !o.syncedAt||o.updatedAt>o.syncedAt}
-function progress(it){const n=PROGRESS_KEYS.filter(k=>{const v=it[k];return Array.isArray(v)?v.length:String(v??'').trim()}).length;return Math.round(n/PROGRESS_KEYS.length*100)}
+function progress(it){const n=PROGRESS_KEYS.filter(k=>{const v=k==='prices'?pricesOf(it).filter(r=>r.a):it[k];return Array.isArray(v)?v.length:String(v??'').trim()}).length;return Math.round(n/PROGRESS_KEYS.length*100)}
 
 async function dirtyCount(){const [ps,is,phs]=await Promise.all([all('producers'),all('products'),all('photos')]);return ps.filter(isDirty).length+is.filter(isDirty).length+phs.filter(p=>!p.url&&p.blob).length}
 
@@ -199,13 +212,20 @@ function fieldHtml(f,v){
  else if(f.t==='num')inp=`<input id="${id}" type="text" inputmode="numeric" placeholder="${esc(f.ph||'')}" value="${esc(v)}">`;
  else if(f.t==='months'){const on=new Set(v||[]);inp=`<div class="chips" id="${id}">${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>`<button type="button" data-m="${m}" class="${on.has(m)?'on':''}">${m}月</button>`).join('')}<button type="button" data-m="0" class="${on.has(0)?'on':''}">通年</button></div>`}
  else if(f.t==='photos')inp=`<div data-media></div>`;
+ else if(f.t==='prices'){const rows=(v&&v.length)?v:[{c:'',a:'',u:'円/kg'}];inp=`<div id="${id}" class="prices">${rows.map(priceRowHtml).join('')}</div><button type="button" class="mb wide" id="addprice">＋ 値段を足す</button>`}
  else inp=`<input id="${id}" type="text" placeholder="${esc(f.ph||'')}" value="${esc(v)}" ${f.list?`list="dl_${f.k}"`:''}>${f.list?`<datalist id="dl_${f.k}">${f.list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`;
- const tag=(f.t==='photos'||f.t==='months')?'div':'label';
+ const tag=(f.t==='photos'||f.t==='months'||f.t==='prices')?'div':'label';
  return `<${tag} class="f"><span>${esc(f.l)}${req}</span>${inp}${f.hint?`<small>${esc(f.hint)}</small>`:''}</${tag}>`;
 }
+function priceRowHtml(r){return `<div class="prow"><input type="text" data-pc placeholder="条件（例：選別込み）" value="${esc(r.c)}"><input type="text" data-pa inputmode="text" placeholder="350" value="${esc(r.a)}"><select data-pu>${UNITS.map(u=>`<option ${u===r.u?'selected':''}>${u}</option>`).join('')}</select><button type="button" data-pdel>×</button></div>`}
+function bindPrices(){const box=document.getElementById('f_prices');if(!box)return;
+ const bindRow=row=>{row.querySelector('[data-pdel]').onclick=()=>{if(box.children.length>1)row.remove();else row.querySelectorAll('input').forEach(x=>x.value='');scheduleSave()}};
+ [...box.children].forEach(bindRow);
+ $('#addprice').onclick=()=>{const last=box.lastElementChild;const u=last?last.querySelector('[data-pu]').value:'円/kg';box.insertAdjacentHTML('beforeend',priceRowHtml({c:'',a:'',u}));const row=box.lastElementChild;bindRow(row);row.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',scheduleSave);el.addEventListener('change',scheduleSave)});row.querySelector('[data-pc]').focus()}}
 function readFields(fields,obj){
  for(const f of fields){if(f.t==='photos')continue;const el=document.getElementById('f_'+f.k);if(!el)continue;
   if(f.t==='months')obj[f.k]=[...el.querySelectorAll('button.on')].map(b=>+b.dataset.m);
+  else if(f.t==='prices'){obj[f.k]=[...el.querySelectorAll('.prow')].map(r=>({c:r.querySelector('[data-pc]').value.trim(),a:r.querySelector('[data-pa]').value.trim(),u:r.querySelector('[data-pu]').value})).filter(r=>r.c||r.a);delete obj.price;delete obj.kgPrice}
   else obj[f.k]=el.value.trim()}
  return obj;
 }
@@ -218,7 +238,7 @@ function bindAutosave(){view.querySelectorAll('input,select,textarea').forEach(e
 window.addEventListener('pagehide',()=>{if(saveTimer){clearTimeout(saveTimer);saveFn&&saveFn()}});
 
 async function newProducer(){
- const p={id:uid(),name:'',company:'',area:'',contact:'',createdAt:today(),pioneer:settings.pioneer||'ダイキ',consent:'未',pmemo:'',updatedAt:nowIso(),syncedAt:null,_new:1};
+ const p={id:uid(),name:'',company:'',area:'',contact:'',createdAt:today(),pioneer:settings.pioneer||'ダイキ',consent:'未',plans:'',pmemo:'',updatedAt:nowIso(),syncedAt:null,_new:1};
  return editProducer(p);
 }
 async function showProducer(id){const p=await get('producers',id);if(!p){location.hash='#';return}return editProducer(p)}
@@ -227,12 +247,13 @@ async function editProducer(p){
  setHeader(isNew?'生産者を登録':p.name,'#');
  const items=isNew?[]:await byIdx('products','producerId',p.id);
  items.sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
- let html=`<div class="card">${PRODUCER_FIELDS.map(f=>fieldHtml(f,p[f.k])).join('')}</div>`;
- if(isNew)html+=`<button class="btn" id="save">登録して商品を入れる</button>`;
+ let html=`<div class="card">${PRODUCER_TOP.map(f=>fieldHtml(f,p[f.k])).join('')}</div>`;
+ if(isNew){html+=`<div class="card">${PRODUCER_BOTTOM.map(f=>fieldHtml(f,p[f.k])).join('')}</div><button class="btn" id="save">登録して商品を入れる</button>`}
  else{
-  html+=`<h2>聞き取りの録音・写真・動画</h2><div class="card"><div class="muted" style="margin-bottom:8px">録る前に、相手にひと言ことわる。商品ごとの写真は商品の画面へ</div><div id="media_P:${p.id}"></div></div>`;
-  html+=`<h2>商品（${items.length}）</h2>`+items.map(i=>{const pr=progress(i);return `<div class="card" onclick="location.hash='#i/${i.id}'"><div class="row"><div class="grow"><div class="title">${esc(i.productName||'（商品名なし）')}</div><div class="muted">${esc(i.status)}${i.price?'・卸値 '+esc(i.price)+'円':''}</div></div>${isDirty(i)?'<span class="pill dirty">未送信</span>':''}</div><div class="bar"><i style="width:${pr}%"></i></div><div class="muted" style="margin-top:3px">聞き取り ${pr}%</div></div>`}).join('');
+  html+=`<h2>商品（${items.length}）</h2>`+items.map(i=>{const pr=progress(i);const pl=pricesOf(i).filter(r=>r.a);return `<div class="card" onclick="location.hash='#i/${i.id}'"><div class="row"><div class="grow"><div class="title">${esc(i.productName||'（商品名なし）')}${i.species?'<span class="muted">（'+esc(i.species)+'）</span>':''}</div><div class="muted">${esc(i.status)}${pl.length?'・'+esc(priceLine(pl[0]))+(pl.length>1?' ほか':''):''}</div></div>${isDirty(i)?'<span class="pill dirty">未送信</span>':''}</div><div class="bar"><i style="width:${pr}%"></i></div><div class="muted" style="margin-top:3px">聞き取り ${pr}%</div></div>`}).join('');
   html+=`<button class="btn" onclick="location.hash='#new-item/${p.id}'">＋ 商品を足す</button>`;
+  html+=`<h2>聞き取りの録音・写真・動画</h2><div class="card"><div class="muted" style="margin-bottom:8px">録る前に、相手にひと言ことわる。商品ごとの写真は商品の画面へ</div><div id="media_P:${p.id}"></div></div>`;
+  html+=`<h2>登録日・同意・メモ</h2><div class="card">${PRODUCER_BOTTOM.map(f=>fieldHtml(f,p[f.k])).join('')}</div>`;
   html+=`<button class="btn warn" id="delp">この生産者を消す</button>`;
  }
  view.innerHTML=html;
@@ -246,7 +267,7 @@ async function editProducer(p){
 async function newProduct(pid){
  const p=await get('producers',pid);if(!p){location.hash='#';return}
  const it={id:uid(),producerId:pid,createdAt:today(),status:'聞き取り中',season:[],updatedAt:nowIso(),syncedAt:null};
- PRODUCT_FIELDS.forEach(f=>{if(!(f.k in it)&&f.t!=='photos')it[f.k]=''});
+ PRODUCT_FIELDS.forEach(f=>{if(!(f.k in it)&&f.t!=='photos')it[f.k]=f.t==='prices'?[]:''});
  it.status='聞き取り中';
  await put('products',it);
  location.replace('#i/'+it.id);
@@ -256,10 +277,10 @@ async function showProduct(id){
  const p=await get('producers',it.producerId);
  setHeader((p?p.name+'｜':'')+(it.productName||'商品'),'#p/'+it.producerId);
  let html='';
- for(const s of PRODUCT_SECTIONS)html+=`<h2>${esc(s.h)}</h2><div class="card">${s.f.map(f=>fieldHtml(f,it[f.k])).join('')}</div>`;
+ for(const s of PRODUCT_SECTIONS)html+=`<h2>${esc(s.h)}</h2><div class="card">${s.f.map(f=>fieldHtml(f,f.t==='prices'?pricesOf(it):it[f.k])).join('')}</div>`;
  html+=`<button class="btn sub" onclick="location.hash='#p/${it.producerId}'">生産者に戻る</button><button class="btn warn" id="deli">この商品を消す</button>`;
  view.innerHTML=html;
- bindChips();
+ bindChips();bindPrices();
  saveFn=async()=>{const before=JSON.stringify(it);readFields(PRODUCT_FIELDS,it);if(JSON.stringify(it)===before)return;it.updatedAt=nowIso();await put('products',it);setHeader((p?p.name+'｜':'')+(it.productName||'商品'),'#p/'+it.producerId)};
  bindAutosave();
  const mb=view.querySelector('[data-media]');if(mb){mb.id='media_'+it.id;renderMedia(it.id)}
@@ -349,13 +370,13 @@ async function startRecorder(ownerId){
 function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight;const r=Math.min(1,max/Math.max(w,h));w=Math.round(w*r);h=Math.round(h*r);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',q)};img.onerror=rej;img.src=u})}
 
 /* ---------- シートへ送る ---------- */
-const SHEET_HEAD=['No','登録日','開拓者','状態','生産者・加工業者','産地（市町村）','窓口・連絡先','商品名','魚種','加工の形（開き・切り身など）','規格・入数（1箱）','卸値（税抜・1箱）','kg単価','最小の量','年間で出せる量','出せる時期（月）','賞味期限（冷凍）','製造の許可・食品表示','札幌市場便に載せられるか・便の曜日','札幌までの送料','注文から出荷までの日数','見本（送付日）','写真','いまの売り先と値段','要望に合わせた加工ができるか','メモ','会社名・屋号','撮影の同意','生産者のメモ','動画・録音（この商品）','聞き取りの録音・写真・動画（生産者）','更新日時','商品ID','生産者ID'];
+const SHEET_HEAD=['No','登録日','開拓者','状態','生産者・加工業者','産地（市町村）','窓口・連絡先','商品名','品種・魚種','加工の形（開き・切り身など）','付加価値（こだわり・強み）','規格・入数','値段（条件ごと）','値段のメモ','最小の量','年間で出せる量','出せる時期','賞味期限・日持ち','製造の許可・食品表示','札幌市場便に載せられるか・便の曜日','札幌までの送料','注文から出荷までの日数','見本（送付日）','写真','いまの売り先と値段','要望に合わせた加工ができるか','メモ','会社名・屋号','撮影の同意','これから作る予定','生産者のメモ','動画・録音（この商品）','聞き取りの録音・写真・動画（生産者）','更新日時','商品ID','生産者ID'];
 const monthsTxt=a=>!a||!a.length?'':a.includes(0)?'通年':a.slice().sort((x,y)=>x-y).map(m=>m+'月').join('・');
 function toRow(p,i,media){
  i=i||{};media=(media||[]).filter(m=>m.url).sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
  const mine=media.filter(m=>m.productId===i.id),pm=media.filter(m=>m.productId==='P:'+p.id);
  const photoUrls=mine.filter(m=>kindOf(m)==='photo').map(m=>m.url);
- return {'登録日':p.createdAt,'開拓者':p.pioneer,'状態':i.status||'聞き取り中','生産者・加工業者':p.name,'産地（市町村）':p.area,'窓口・連絡先':p.contact,'商品名':i.productName||'','魚種':i.species||'','加工の形（開き・切り身など）':i.processing||'','規格・入数（1箱）':i.spec||'','卸値（税抜・1箱）':i.price||'','kg単価':i.kgPrice||'','最小の量':i.minQty||'','年間で出せる量':i.annualQty||'','出せる時期（月）':monthsTxt(i.season),'賞味期限（冷凍）':i.shelfLife||'','製造の許可・食品表示':i.license||'','札幌市場便に載せられるか・便の曜日':i.marketTruck||'','札幌までの送料':i.shipping||'','注文から出荷までの日数':i.leadDays||'','見本（送付日）':i.sampleDate||'','写真':(photoUrls||[]).join('\n'),'いまの売り先と値段':i.buyers||'','要望に合わせた加工ができるか':i.custom||'','メモ':i.memo||'','会社名・屋号':p.company||'','撮影の同意':p.consent||'','生産者のメモ':p.pmemo||'','動画・録音（この商品）':mine.filter(m=>kindOf(m)!=='photo').map(m=>KIND_LABEL[kindOf(m)]+' '+m.url).join('\n'),'聞き取りの録音・写真・動画（生産者）':pm.map(m=>KIND_LABEL[kindOf(m)]+' '+m.url).join('\n'),'更新日時':new Date().toLocaleString('ja-JP'),'商品ID':i.id||('p-'+p.id),'生産者ID':p.id};
+ return {'登録日':p.createdAt,'開拓者':p.pioneer,'状態':i.status||'聞き取り中','生産者・加工業者':p.name,'産地（市町村）':p.area,'窓口・連絡先':p.contact,'商品名':i.productName||'','品種・魚種':i.species||'','加工の形（開き・切り身など）':i.processing||'','付加価値（こだわり・強み）':i.value||'','規格・入数':i.spec||'','値段（条件ごと）':pricesTxt(i),'値段のメモ':i.priceMemo||'','最小の量':i.minQty||'','年間で出せる量':i.annualQty||'','出せる時期':[monthsTxt(i.season),i.seasonNote].filter(Boolean).join('／'),'賞味期限・日持ち':i.shelfLife||'','製造の許可・食品表示':i.license||'','札幌市場便に載せられるか・便の曜日':i.marketTruck||'','札幌までの送料':i.shipping||'','注文から出荷までの日数':i.leadDays||'','見本（送付日）':i.sampleDate||'','写真':(photoUrls||[]).join('\n'),'いまの売り先と値段':i.buyers||'','要望に合わせた加工ができるか':i.custom||'','メモ':i.memo||'','会社名・屋号':p.company||'','撮影の同意':p.consent||'','これから作る予定':p.plans||'','生産者のメモ':p.pmemo||'','動画・録音（この商品）':mine.filter(m=>kindOf(m)!=='photo').map(m=>KIND_LABEL[kindOf(m)]+' '+m.url).join('\n'),'聞き取りの録音・写真・動画（生産者）':pm.map(m=>KIND_LABEL[kindOf(m)]+' '+m.url).join('\n'),'更新日時':new Date().toLocaleString('ja-JP'),'商品ID':i.id||('p-'+p.id),'生産者ID':p.id};
 }
 async function post(body){
  const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),180000);
@@ -368,7 +389,7 @@ const EXT={'image/jpeg':'jpg','video/quicktime':'mov','video/mp4':'mp4','audio/m
 function mediaName(m,p,i){
  const base=(m.mime||'').split(';')[0];
  const ext=EXT[base]||(m.name&&m.name.includes('.')?m.name.split('.').pop():kindOf(m)==='photo'?'jpg':'bin');
- return `${p?p.name:'生産者'}_${i?(i.productName||'商品'):'聞き取り'}_${KIND_LABEL[kindOf(m)]}_${m.createdAt.slice(0,10)}_${m.id}.${ext}`.replace(/[\\/:*?"<>|]/g,'_');
+ return `${p?p.name:'生産者'}_${i?(i.productName||'商品'):'聞き取り'}_${KIND_LABEL[kindOf(m)]}_${localDate(m.createdAt)}_${m.id}.${ext}`.replace(/[\\/:*?"<>|]/g,'_');
 }
 const CHUNK=2*1024*1024; // 256KBの倍数（スマホの回線でも1回が短く済むよう2MB）
 async function uploadBig(m,name,show){
