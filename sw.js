@@ -1,8 +1,8 @@
 // 圏外でも開けるように、アプリ本体をスマホに置いておく
-const CACHE = 'yuen-shiire-v1.2.3';
-const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'yuen-shiire-v1.2.4';
+const FILES = ['./', './index.html', './manifest.json', './icon-192-v4.png', './icon-512-v4.png', './apple-touch-icon-v4.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
